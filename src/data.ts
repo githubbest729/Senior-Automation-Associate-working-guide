@@ -1,3 +1,4 @@
+import { extra } from './content'
 export type Lesson = { id: string; title: string; body: string; code?: string; ex: string }
 export type Mod = { id: string; title: string; kind: string; summary: string; lessons: Lesson[] }
 const L = (id: string, title: string, body: string, ex: string, code?: string): Lesson => ({ id, title, body, ex, code })
@@ -32,12 +33,12 @@ export const mods: Mod[] = [
  L('k1', 'Integration patterns', 'Common patterns: event-driven sync via webhooks, scheduled polling with a modified-since filter, and upsert by external ID. Capabilities, scopes and limits differ per vendor; read each API reference before designing.', 'Design employee onboarding: HR record -> accounts -> tasks -> welcome email.') ] },
 { id: 'l', title: 'Automation Troubleshooting', kind: 'General practice', summary: 'A repeatable method for diagnosing failures.', lessons: [
  L('l1', 'Diagnostic routine', 'Reproduce, find the first failing step, inspect its exact input and output, compare with the API docs, fix, then add a guard or alert. See the Reference page for a searchable library.', 'Take a past failure and write its root cause and prevention.') ] }
-]
+,...extra]
 export const paths = [
  ['Automation Fundamentals', 'Beginner', ['a', 'b']], ['n8n Workflow Development', 'Intermediate', ['c', 'd', 'e']],
  ['API and Webhook Engineering', 'Intermediate', ['f', 'g']], ['JavaScript for Automation', 'Beginner', ['h', 'i']],
  ['AI Agents and LLM Workflows', 'Advanced', ['j']], ['Business System Integrations', 'Intermediate', ['k']],
- ['Production Automation and Reliability', 'Advanced', ['l', 'b']] ] as [string, string, string[]][]
+ ['Production Automation and Reliability', 'Advanced', ['l', 'b', 'o']], ['Data, Security and Communication', 'Intermediate', ['m', 'n']] ] as [string, string, string[]][]
 export const trouble = [
  ['401/403 authentication failures', 'Symptoms: Unauthorized or Forbidden. Causes: expired token, wrong scope, wrong environment. Diagnose: call the endpoint manually with the same credential. Fix: refresh or reissue, grant scopes. Prevent: alert on auth errors, track expiry dates.'],
  ['400 invalid request / bad JSON', 'Symptoms: Bad Request, parse error. Causes: trailing commas, wrong Content-Type, wrong types. Diagnose: validate the body in the JSON tool. Fix: serialize with JSON.stringify, set headers. Prevent: schema-check before sending.'],

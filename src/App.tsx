@@ -3,8 +3,9 @@ import { NavLink, Link, Route, Routes, useNavigate, useParams, useSearchParams }
 import { mods, paths, trouble, prompts, glossary, objectives, fields, template } from './data'
 import { useS, load, save, validate, toast, P, S } from './store'
 import Tools from './Tools'
+import { Onboarding, Workspace, Templates, Simulations, Assessment, More } from './Work'
+import { pct, addDay } from './lib'
 const all = mods.flatMap(m => m.lessons.map(l => ({ ...l, mid: m.id })))
-const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0)
 const Bar = ({ v }: { v: number }) => <div className="bar" role="progressbar" aria-valuenow={v}><i style={{ width: v + '%' }} /></div>
 
 const IC: Record<string, string> = {"home": "M3 11l9-8 9 8M5 10v10h14V10", "learn": "M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z", "projects": "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z", "tools": "M14 6l4 4-9 9H5v-4zM13 7l4 4", "ref": "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2M12 17h.01", "settings": "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4", "search": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3", "check": "M5 12l5 5 9-10", "moon": "M20 14A8 8 0 1110 4a6 6 0 0010 10z", "sun": "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19", "arrow": "M5 12h14M13 6l6 6-6 6", "download": "M12 4v11M7 11l5 5 5-5M5 20h14"}
@@ -30,7 +31,7 @@ function Module() {
   const { id } = useParams(); const m = mods.find(x => x.id === id); const [s, up] = useS()
   useEffect(() => { if (m) up(p => ({ ...p, recent: [m.id, ...p.recent.filter(r => r !== m.id)].slice(0, 5) })) }, [id])
   if (!m) return <Empty t="Module not found" b="That module does not exist." to="/learn" a="Back to learning" />
-  const tog = (k: 'done' | 'marks', i: string) => up(p => { const o = { ...p[k] }; if (o[i]) delete o[i]; else o[i] = 1; return { ...p, [k]: o } })
+  const tog = (k: 'done' | 'marks', i: string) => up(p => { const o = { ...p[k] }; if (o[i]) delete o[i]; else o[i] = 1; return { ...p, [k]: o, days: k === 'done' ? addDay(p.days) : p.days } })
   const d = m.lessons.filter(l => s.done[l.id]).length, i = mods.indexOf(m), pv = mods[i - 1], nx = mods[i + 1]
   return <><p><Link to="/learn">Learning journeys</Link> / {m.title}</p><header className="ph"><h1>{m.title}</h1><p className="lead">{m.summary}</p><div className="row"><span className="chip">{m.kind}</span><small>{d} of {m.lessons.length} lessons complete</small></div></header>
     {m.lessons.map(l => <section className="lesson" key={l.id} id={l.id}><h2>{l.title}</h2><p>{l.body}</p>{l.code && <pre>{l.code}</pre>}<div className="ex"><b>Exercise</b><p>{l.ex}</p></div>
@@ -85,8 +86,8 @@ function Settings() {
     <button className="danger" onClick={() => confirm('Delete ALL progress, notes and projects? Export first if unsure.') && (localStorage.removeItem('saa-guide-v1'), location.reload())}>Reset all data</button></div>
     <h2>Install and version</h2><p>Chrome/Edge: use the Install button in the header or the address bar. iPhone/iPad Safari: Share, then Add to Home Screen. Android Chrome: menu, then Install app.</p><p>Version {__APP_VERSION__}. <a href="privacy.html">Privacy</a></p></>
 }
-const groupsNav: [string, [string, string, string][]][] = [['Learn', [['/', 'Dashboard', 'home'], ['/learn', 'Learning journeys', 'learn']]], ['Build', [['/projects', 'Projects', 'projects'], ['/tools', 'Tools', 'tools']]], ['Support', [['/reference', 'Reference', 'ref'], ['/settings', 'Settings', 'settings']]]]
-const mobile: [string, string, string][] = [['/', 'Home', 'home'], ['/learn', 'Learn', 'learn'], ['/projects', 'Projects', 'projects'], ['/tools', 'Tools', 'tools'], ['/reference', 'Reference', 'ref']]
+const groupsNav: [string, [string, string, string][]][] = [['Learn', [['/', 'Dashboard', 'home'], ['/learn', 'Learning journeys', 'learn'], ['/onboarding', 'Onboarding', 'check'], ['/assessment', 'Assessment', 'check']]], ['Build', [['/workspace', 'Daily workspace', 'projects'], ['/simulations', 'Simulations', 'tools'], ['/projects', 'Projects', 'projects'], ['/templates', 'Templates', 'download'], ['/tools', 'Tools', 'tools']]], ['Support', [['/reference', 'Reference', 'ref'], ['/settings', 'Settings', 'settings']]]]
+const mobile: [string, string, string][] = [['/', 'Home', 'home'], ['/learn', 'Learn', 'learn'], ['/workspace', 'Workspace', 'projects'], ['/tools', 'Tools', 'tools'], ['/more', 'More', 'settings']]
 export default function App() {
   const [s, up] = useS(); const nav = useNavigate(); const [on, setOn] = useState(navigator.onLine); const [q, setQ] = useState(''); const [upd, setUpd] = useState(false); const [ip, setIp] = useState<any>(null); const [ts, setTs] = useState<{ id: number; m: string }[]>([]); const si = useRef<HTMLInputElement>(null)
   useEffect(() => { const u = () => setUpd(true), b = (e: Event) => { e.preventDefault(); setIp(e) }, t = (e: Event) => { const id = Date.now() + Math.random(); setTs(a => [...a, { id, m: (e as CustomEvent).detail }]); setTimeout(() => setTs(a => a.filter(x => x.id !== id)), 2600) }
@@ -103,7 +104,7 @@ export default function App() {
         {ip && <button onClick={() => { ip.prompt(); setIp(null) }}><I n="download" />Install</button>}
         <button className="ghost" title={s.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} aria-label="Toggle theme" onClick={() => up(p => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }))}><I n={s.theme === 'dark' ? 'sun' : 'moon'} /></button>
         <Link className="btn ghost" to="/settings" title="Settings and data" aria-label="Settings"><I n="settings" /></Link></header>
-        <main className="page"><Routes><Route path="/" element={<Dashboard />} /><Route path="/learn" element={<Learn />} /><Route path="/m/:id" element={<Module />} /><Route path="/projects" element={<Projects />} /><Route path="/tools" element={<Tools />} /><Route path="/reference" element={<Reference />} /><Route path="/search" element={<Search />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<Empty t="Page not found" b="That address does not exist in this guide." to="/" a="Go to dashboard" />} /></Routes></main></div></div>
+        <main className="page"><Routes><Route path="/" element={<Dashboard />} /><Route path="/learn" element={<Learn />} /><Route path="/m/:id" element={<Module />} /><Route path="/projects" element={<Projects />} /><Route path="/tools" element={<Tools />} /><Route path="/reference" element={<Reference />} /><Route path="/search" element={<Search />} /><Route path="/onboarding" element={<Onboarding />} /><Route path="/workspace" element={<Workspace />} /><Route path="/templates" element={<Templates />} /><Route path="/simulations" element={<Simulations />} /><Route path="/assessment" element={<Assessment />} /><Route path="/more" element={<More />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<Empty t="Page not found" b="That address does not exist in this guide." to="/" a="Go to dashboard" />} /></Routes></main></div></div>
     <nav className="bnav" aria-label="Primary">{mobile.map(([to, n, ic]) => <NavLink key={to} to={to} end={to === '/'}><I n={ic} />{n}</NavLink>)}</nav>
     <div className="toasts" role="status" aria-live="polite">{ts.map(t => <div className="toast" key={t.id}>{t.m}</div>)}</div></>
 }
