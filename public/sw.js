@@ -2,9 +2,10 @@
 const V = 'saa-__BUILD__', scope = self.registration.scope
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(V)
-  await c.addAll(['', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png', 'favicon.ico'].map(p => scope + p))
+  const add = u => c.add(u).catch(() => {}) // one failed file must never block installation
+  await Promise.all(['', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png', 'favicon.ico'].map(p => add(scope + p)))
   try { const html = await (await fetch(scope, { cache: 'reload' })).text()
-    await c.addAll([...html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)].map(m => new URL(m[1], scope).href)) } catch (_) {}
+    await Promise.all([...html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)].map(m => add(new URL(m[1], scope).href))) } catch (_) {}
   self.skipWaiting()
 })()))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('saa-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())))
