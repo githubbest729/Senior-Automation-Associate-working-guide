@@ -16,3 +16,4 @@ export const validate = (o: any): S | null => {
   if (!ok(o.done) || !ok(o.marks) || !ok(o.notes) || !Array.isArray(o.projects) || !Array.isArray(o.recent) || !Array.isArray(o.plan)) return null
   return { ...def, ...o, theme: o.theme === 'dark' ? 'dark' : 'light' }
 }
+export const toast = (m: string) => window.dispatchEvent(new CustomEvent('toast', { detail: m }))

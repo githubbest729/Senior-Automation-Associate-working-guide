@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { prompts } from './data'
-import { useS } from './store'
-const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => alert('Copied'), () => alert('Copy failed; select the text manually.'))
+import { useS, toast } from './store'
+const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => toast('Copied to clipboard'), () => toast('Copy failed. Select the text manually.'))
 function Json() {
   const [t, setT] = useState('{"lead":{"email":"a@example.com","tags":["new"]}}'); const [msg, setMsg] = useState('')
   const run = (min: boolean) => { try { const o = JSON.parse(t); setT(JSON.stringify(o, null, min ? 0 : 2)); setMsg('Valid JSON') } catch (e) { setMsg('Invalid: ' + (e as Error).message) } }
   return <div><textarea style={{ minHeight: 200 }} value={t} onChange={e => setT(e.target.value)} aria-label="JSON input" />
-    <div className="row"><button onClick={() => run(false)}>Validate and format</button><button className="ghost" onClick={() => run(true)}>Minify</button><button className="ghost" onClick={() => copy(t)}>Copy</button><span className={msg.startsWith('Valid') ? 'okc' : 'err'}>{msg}</span></div></div>
+    <div className="row"><button onClick={() => run(false)}>Validate and format</button><button className="ghost" onClick={() => run(true)}>Minify</button><button className="ghost" onClick={() => copy(t)}>Copy</button><button className="ghost" onClick={() => setT('{"id":"evt_1","items":[{"sku":"A","qty":2}],"note":null}')}>Load sample</button><small>{t.length} characters, {t.split('\n').length} lines</small><span className={msg.startsWith('Valid') ? 'okc' : 'err'}>{msg}</span></div></div>
 }
 function Req() {
   const [m, setM] = useState('POST'), [u, setU] = useState('https://api.example.com/v1/contacts'), [h, setH] = useState('Authorization: Bearer <YOUR_TOKEN>\nContent-Type: application/json'), [q, setQ] = useState('limit=10'), [b, setB] = useState('{"email":"a@example.com"}')
@@ -42,7 +42,9 @@ function Prompts() {
   return <div>{prompts.map(([n, p], i) => <div className="card" key={n}><h3>{n}</h3><textarea value={o[i] ?? p} onChange={e => setO({ ...o, [i]: e.target.value })} aria-label={n} /><button className="ghost" onClick={() => copy(o[i] ?? p)}>Copy</button></div>)}</div>
 }
 const tabs: [string, string, () => JSX.Element][] = [['json', 'JSON validator', Json], ['req', 'Request builder', Req], ['insp', 'Payload inspector', Insp], ['cron', 'Cron reference', Cron], ['plan', 'Workflow planner', Plan], ['prompt', 'Prompt library', Prompts]]
+const desc: Record<string, string> = { json: 'Validate, format, minify', req: 'Compose and preview requests', insp: 'Walk a payload field by field', cron: 'Common schedules to copy', plan: 'Plan triggers, steps, errors', prompt: 'Reusable automation prompts' }
 export default function Tools() {
   const [a, setA] = useState('json'); const C = tabs.find(x => x[0] === a)![2]
-  return <><h1>Tools</h1><div className="tabs" role="tablist">{tabs.map(([k, n]) => <button key={k} role="tab" aria-selected={a === k} className={a === k ? '' : 'ghost'} onClick={() => setA(k)}>{n}</button>)}</div><C /></>
+  return <><header className="ph"><h1>Tools</h1><p className="lead">Utilities that run in your browser. Nothing you enter is sent anywhere.</p></header>
+    <div className="tools"><div className="trail" role="tablist" aria-label="Tools">{tabs.map(([k, n]) => <button key={k} role="tab" aria-selected={a === k} className={'tab' + (a === k ? ' on' : '')} onClick={() => setA(k)}><b>{n}</b><small>{desc[k]}</small></button>)}</div><section className="panel tp" role="tabpanel"><C /></section></div></>
 }
