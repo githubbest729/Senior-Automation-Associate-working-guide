@@ -1,4 +1,6 @@
 # Changelog
+## 1.1.1
+- Startup watchdog and error boundary (no more silent blank page), tolerant SW precache, CI checks that the built app is what gets deployed.
 ## 1.1.0
 - Full icon set, social images, favicon.ico, browserconfig, 404.html, privacy page, repo hygiene files.
 - Service worker: versioned cache, network-first navigation, precached app shell, update banner.
