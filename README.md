@@ -20,5 +20,11 @@ Service worker: cache name stamped per build, app shell precached, navigations n
 **Not done:** manifest screenshots. No browser was available to capture real ones, and the manifest does not reference any. To add: run the app with `npm run build && npm run preview`, capture 540x960 and 1280x720 images into `public/screenshots/`, and add `screenshots` entries with `form_factor` `narrow`/`wide`.
 **Not browser-tested:** layouts, install, offline and update flows were verified by build and file checks only. Check in Chrome DevTools > Application after deploying.
 
+## v1.3.0 additions
+Onboarding center (90-day tracker, manager prep, self-evaluation), Daily workspace (10 record types, search, Markdown/JSON export), 14 editable templates, Simulation center (10 scenarios with persisted acceptance criteria), Assessment (4 quizzes, competency matrix, streak, completion report only when criteria are met), 3 new modules (Data and Security, Documentation and Communication, Advanced Engineering), new tools (status codes, regex tester, time-saving calculator, sandboxed JS playground). `npm test` runs unit tests (Vitest).
+
+## Not yet built from the master brief
+HTTP response analyzer, webhook simulator, data-mapping exercise, prompt playground, troubleshooting decision tree, reference favorites, diagrams, per-module objectives/time estimates/further reading, deeper lessons for modules A to L. No real-browser testing has been done.
+
 ## Limitations
 Plain CSS instead of Tailwind; text labels instead of Lucide icons; localStorage instead of IndexedDB; the planner is step-based, not drag-and-drop; the request builder previews only. Lesson content is a compact starter set meant to be extended in `src/data.ts`.

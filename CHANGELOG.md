@@ -1,4 +1,6 @@
 # Changelog
+## 1.3.0
+- Onboarding, daily workspace, templates, simulations, assessment, new modules and tools, unit tests.
 ## 1.2.0
 - Visual redesign: new identity, grouped sidebar, mobile tab bar, journeys timeline, project workspace with checklist, toasts, search filters.
 ## 1.1.1
