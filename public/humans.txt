@@ -1,0 +1,3 @@
+/* Project */ Senior Automation Associate Working Guide
+Repo: https://github.com/githubbest729/Senior-Automation-Associate-working-guide
+Stack: React, TypeScript, Vite

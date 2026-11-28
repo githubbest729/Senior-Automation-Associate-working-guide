@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://githubbest729.github.io/Senior-Automation-Associate-working-guide/sitemap.xml
